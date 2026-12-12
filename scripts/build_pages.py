@@ -915,8 +915,9 @@ def page(
         hub = [pl for pl in PLATFORM_NAMES if any(p == pl for _, p in kind)]
         answer, faq = answer_html(
             name, version, example_python, example_platform, where, builds=builds, hub=hub,
-            sdist_only=all(status == "source" for status in package["results"]),
-            older_release=any(hint.get("kind") == "older" for hint in way_out.values()),
+            # No wheel on any target, and every cell known: Pyodide's `missing` and `bundled` cells don't count.
+            sdist_only="wheel" not in package["results"] and "unknown" not in package["results"],
+            older_release=any(hint.get("kind") in ("older", "newer") for hint in way_out.values()),
             issues_url=package.get("issues_url"),
         )
     campaign_links = []

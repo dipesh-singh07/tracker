@@ -205,7 +205,9 @@ def test_source_only_release_gives_build_advice_and_keeps_known_alternative():
     pkg["issues_url"] = "https://github.com/example/project/issues"
     assert "use a Python and platform that has a wheel" in build(data)
     assert "publishes only its source" not in build(data)
-    pkg["results"] = ["source", "source"]
+    pkg["results"] = ["source", "unknown"]  # a cell it couldn't look up might have a wheel
+    assert "publishes only its source" not in build(data)
+    pkg["results"] = ["source", "missing"]  # as on crcmod's page: Pyodide's cell is `missing`, not `source`
     page = build(data)
     assert "publishes only its source, so every install on every Python builds it." in page
     assert "use a Python and platform that has a wheel" not in page
